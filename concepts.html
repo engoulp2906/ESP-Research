@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP Concepts - BGMI ESP Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1a1a1a;
+            --secondary-bg: #2d3748;
+            --accent-blue: #00d4ff;
+            --warning-amber: #fbbf24;
+            --success-emerald: #10b981;
+            --text-light: #e2e8f0;
+            --text-gray: #94a3b8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .research-card {
+            background: rgba(45, 55, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .research-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-blue);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        
+        .concept-diagram {
+            background: linear-gradient(135deg, rgba(45, 55, 72, 0.9), rgba(26, 26, 26, 0.9));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 12px;
+        }
+        
+        .esp-type-card {
+            background: rgba(45, 55, 72, 0.6);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .esp-type-card:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.02);
+        }
+        
+        .esp-type-card.active {
+            border-color: var(--accent-blue);
+            background: rgba(0, 212, 255, 0.1);
+        }
+        
+        .memory-pointer {
+            stroke: var(--accent-blue);
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrowhead);
+        }
+        
+        .coordinate-grid {
+            stroke: rgba(148, 163, 184, 0.3);
+            stroke-width: 1;
+        }
+        
+        .world-point {
+            fill: var(--accent-blue);
+            stroke: #fff;
+            stroke-width: 2;
+        }
+        
+        .screen-point {
+            fill: var(--success-emerald);
+            stroke: #fff;
+            stroke-width: 2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-md border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold code-font text-blue-400">ESP Research</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Home</a>
+                    <a href="#" class="nav-link text-blue-400 px-3 py-2 text-sm font-medium">Concepts</a>
+                    <a href="security.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Security</a>
+                    <a href="about.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-gray-900 to-green-900/20"></div>
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="text-blue-400 code-font" data-splitting>ESP Concepts</span>
+                <br>
+                <span class="text-gray-300" data-splitting>Technical Analysis</span>
+            </h1>
+            <p class="text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Deep dive into Extra Sensory Perception concepts, memory manipulation techniques, and coordinate transformation algorithms used in game hacking research.
+            </p>
+        </div>
+    </section>
+
+    <!-- ESP Types Overview -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">ESP Types & Functionality</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Explore different types of ESP implementations and their underlying mechanisms.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('wallhack')">
+                    <div class="w-16 h-16 bg-red-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">👁️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Wallhack</h3>
+                    <p class="text-gray-400 mb-4">
+                        Allows players to see through walls and obstacles by rendering enemy positions that should be occluded.
+                    </p>
+                    <div class="text-sm text-red-400">Detection Rate: 87%</div>
+                </div>
+
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('aimbot')">
+                    <div class="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Aimbot</h3>
+                    <p class="text-gray-400 mb-4">
+                        Automatically aims at enemy players by reading their positions and calculating optimal targeting vectors.
+                    </p>
+                    <div class="text-sm text-blue-400">Detection Rate: 94%</div>
+                </div>
+
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('radar')">
+                    <div class="w-16 h-16 bg-green-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">📡</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Radar Hack</h3>
+                    <p class="text-gray-400 mb-4">
+                        Displays enemy positions on a mini-map overlay by extracting player coordinates from game memory.
+                    </p>
+                    <div class="text-sm text-green-400">Detection Rate: 76%</div>
+                </div>
+
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('item')">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">💎</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Item ESP</h3>
+                    <p class="text-gray-400 mb-4">
+                        Highlights valuable items, weapons, and equipment through walls for easy looting and resource gathering.
+                    </p>
+                    <div class="text-sm text-yellow-400">Detection Rate: 82%</div>
+                </div>
+
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('health')">
+                    <div class="w-16 h-16 bg-purple-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">❤️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Health ESP</h3>
+                    <p class="text-gray-400 mb-4">
+                        Displays enemy health bars and status information by reading health values from player structures.
+                    </p>
+                    <div class="text-sm text-purple-400">Detection Rate: 71%</div>
+                </div>
+
+                <div class="esp-type-card rounded-xl p-6" onclick="selectESPType('skeleton')">
+                    <div class="w-16 h-16 bg-indigo-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🦴</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Skeleton ESP</h3>
+                    <p class="text-gray-400 mb-4">
+                        Renders player skeletons for precise hitbox visualization and bone structure analysis.
+                    </p>
+                    <div class="text-sm text-indigo-400">Detection Rate: 79%</div>
+                </div>
+            </div>
+
+            <!-- Detailed ESP Information -->
+            <div id="espDetails" class="research-card rounded-xl p-8">
+                <h3 class="text-2xl font-bold mb-6 text-blue-400">Select an ESP type to view detailed information</h3>
+                <div id="espDetailContent" class="text-gray-300">
+                    <p>Click on any ESP type above to explore its technical implementation, detection methods, and research findings.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Memory Reading Process -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Memory Reading Process</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Understanding how ESP systems access and interpret game memory structures.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="concept-diagram rounded-xl p-8">
+                    <h3 class="text-2xl font-bold mb-6">Memory Structure Visualization</h3>
+                    <div id="memoryStructure" class="h-96"></div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Process Memory Access</h3>
+                        <div class="code-block code-font text-sm">
+                            <div class="text-green-400">// Open game process</div>
+                            <div><span class="text-blue-400">HANDLE</span> gameProcess = <span class="text-yellow-400">OpenProcess</span>(<span class="text-purple-400">PROCESS_VM_READ</span>, <span class="text-red-400">FALSE</span>, processId);</div>
+                            <br>
+                            <div class="text-green-400">// Read player base address</div>
+                            <div><span class="text-blue-400">uintptr_t</span> playerBase = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(gameProcess, baseAddress);</div>
+                            <br>
+                            <div class="text-green-400">// Calculate health offset</div>
+                            <div><span class="text-blue-400">int</span> health = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">int</span>&gt;(gameProcess, playerBase + <span class="text-orange-400">0x100</span>);</div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Pointer Chain Resolution</h3>
+                        <div class="code-block code-font text-sm">
+                            <div class="text-green-400">// Multi-level pointer chain</div>
+                            <div><span class="text-blue-400">uintptr_t</span> base = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(gameProcess, <span class="text-orange-400">0x400000</span>);</div>
+                            <div><span class="text-blue-400">uintptr_t</span> level1 = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(gameProcess, base + <span class="text-orange-400">0x10</span>);</div>
+                            <div><span class="text-blue-400">uintptr_t</span> level2 = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(gameProcess, level1 + <span class="text-orange-400">0x20</span>);</div>
+                            <div><span class="text-blue-400">Vector3</span> position = <span class="text-yellow-400">ReadMemory</span>&lt;<span class="text-blue-400">Vector3</span>&gt;(gameProcess, level2 + <span class="text-orange-400">0x30</span>);</div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Memory Protection Bypass</h3>
+                        <div class="text-sm text-gray-300 space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span><strong>Driver-based reading:</strong> Kernel-level access for protected memory</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <span><strong>Process hollowing:</strong> Inject into legitimate processes</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span><strong>Memory mapping:</strong> Direct physical memory access</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span><strong>Debug APIs:</strong> Using Windows debugging interfaces</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- World to Screen Transformation -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">World to Screen Transformation</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Mathematical algorithms for converting 3D game coordinates to 2D screen space for ESP overlay rendering.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="concept-diagram rounded-xl p-8">
+                    <h3 class="text-2xl font-bold mb-6">Coordinate Transformation</h3>
+                    <div id="coordinateTransformation" class="h-96"></div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">View Matrix Structure</h3>
+                        <div class="code-block code-font text-sm">
+                            <div class="text-green-400">// 4x4 view-projection matrix</div>
+                            <div><span class="text-blue-400">struct</span> <span class="text-yellow-400">ViewMatrix</span> {</div>
+                            <div class="ml-4">
+                                <div><span class="text-blue-400">float</span> m[16]; <span class="text-green-400">// Row-major matrix</span></div>
+                                <div>
+                                    <div class="text-green-400">// Matrix indices:</div>
+                                    <div class="text-gray-400">// [0] [1] [2] [3]</div>
+                                    <div class="text-gray-400">// [4] [5] [6] [7]</div>
+                                    <div class="text-gray-400">// [8] [9] [10] [11]</div>
+                                    <div class="text-gray-400">// [12] [13] [14] [15]</div>
+                                </div>
+                            </div>
+                            <div>};</div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">W2S Algorithm</h3>
+                        <div class="code-block code-font text-sm">
+                            <div class="text-green-400">// World to Screen transformation</div>
+                            <div><span class="text-blue-400">bool</span> <span class="text-yellow-400">WorldToScreen</span>(<span class="text-blue-400">Vector3</span> pos, <span class="text-blue-400">Vector3</span>& screen, <span class="text-blue-400">float</span> matrix[16]) {</div>
+                            <div class="ml-4">
+                                <div><span class="text-blue-400">float</span> w = matrix[3] * pos.x + matrix[7] * pos.y + matrix[11] * pos.z + matrix[15];</div>
+                                <div><span class="text-blue-400">if</span> (w < 0.01f) <span class="text-blue-400">return false</span>; <span class="text-green-400">// Behind camera</span></div>
+                                <br>
+                                <div><span class="text-blue-400">float</span> invW = 1.0f / w;</div>
+                                <div>screen.x = (screenWidth/2) + (matrix[0] * pos.x + matrix[4] * pos.y + matrix[8] * pos.z + matrix[12]) * invW * (screenWidth/2);</div>
+                                <div>screen.y = (screenHeight/2) - (matrix[1] * pos.x + matrix[5] * pos.y + matrix[9] * pos.z + matrix[13]) * invW * (screenHeight/2);</div>
+                                <br>
+                                <div><span class="text-blue-400">return true</span>;</div>
+                            </div>
+                            <div>}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Optimization Techniques</h3>
+                        <div class="text-sm text-gray-300 space-y-2">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span><strong>Frustum culling:</strong> Skip objects outside view</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span><strong>Distance culling:</strong> Ignore distant objects</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <span><strong>LOD systems:</strong> Level of detail optimization</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                                <span><strong>SIMD operations:</strong> Vectorized calculations</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Playground -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Interactive Code Playground</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Experiment with ESP code examples and understand the technical implementation.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="research-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">Memory Reader Class</h3>
+                    <div class="code-block code-font text-sm h-96 overflow-y-auto">
+                        <div class="text-green-400">// Memory manipulation class for ESP</div>
+                        <div><span class="text-blue-400">class</span> <span class="text-yellow-400">MemoryReader</span> {</div>
+                        <div class="ml-4">
+                            <div><span class="text-blue-400">private</span>:</div>
+                            <div class="ml-4">
+                                <div><span class="text-blue-400">HANDLE</span> processHandle;</div>
+                                <div><span class="text-blue-400">uintptr_t</span> baseAddress;</div>
+                            </div>
+                            <br>
+                            <div><span class="text-blue-400">public</span>:</div>
+                            <div class="ml-4">
+                                <div><span class="text-yellow-400">MemoryReader</span>(<span class="text-blue-400">DWORD</span> processId) {</div>
+                                <div class="ml-4">
+                                    <div>processHandle = <span class="text-yellow-400">OpenProcess</span>(<span class="text-purple-400">PROCESS_VM_READ</span>, <span class="text-red-400">FALSE</span>, processId);</div>
+                                    <div>baseAddress = <span class="text-yellow-400">GetModuleBaseAddress</span>(processId, <span class="text-orange-400">"game.exe"</span>);</div>
+                                </div>
+                                <div>}</div>
+                                <br>
+                                <div><span class="text-blue-400">template</span>&lt;<span class="text-blue-400">typename</span> T&gt;</div>
+                                <div>T <span class="text-yellow-400">Read</span>(<span class="text-blue-400">uintptr_t</span> address) {</div>
+                                <div class="ml-4">
+                                    <div>T value;</div>
+                                    <div><span class="text-yellow-400">ReadProcessMemory</span>(processHandle, (<span class="text-blue-400">LPCVOID</span>)address, &value, <span class="text-blue-400">sizeof</span>(T), <span class="text-red-400">nullptr</span>);</div>
+                                    <div><span class="text-blue-400">return</span> value;</div>
+                                </div>
+                                <div>}</div>
+                                <br>
+                                <div><span class="text-blue-400">Vector3</span> <span class="text-yellow-400">GetPlayerPosition</span>(<span class="text-blue-400">int</span> playerIndex) {</div>
+                                <div class="ml-4">
+                                    <div><span class="text-blue-400">uintptr_t</span> playerList = <span class="text-yellow-400">Read</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(baseAddress + <span class="text-orange-400">0x1000</span>);</div>
+                                    <div><span class="text-blue-400">uintptr_t</span> player = <span class="text-yellow-400">Read</span>&lt;<span class="text-blue-400">uintptr_t</span>&gt;(playerList + playerIndex * <span class="text-orange-400">0x10</span>);</div>
+                                    <div><span class="text-blue-400">return</span> <span class="text-yellow-400">Read</span>&lt;<span class="text-blue-400">Vector3</span>&gt;(player + <span class="text-orange-400">0x200</span>);</div>
+                                </div>
+                                <div>}</div>
+                            </div>
+                        <div>};</div>
+                    </div>
+                </div>
+                
+                <div class="research-card rounded-xl p-6">
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">ESP Overlay Renderer</h3>
+                    <div class="code-block code-font text-sm h-96 overflow-y-auto">
+                        <div class="text-green-400">// ESP overlay rendering system</div>
+                        <div><span class="text-blue-400">class</span> <span class="text-yellow-400">ESPOverlay</span> {</div>
+                        <div class="ml-4">
+                            <div><span class="text-blue-400">private</span>:</div>
+                            <div class="ml-4">
+                                <div><span class="text-yellow-400">MemoryReader</span>* memory;</div>
+                                <div><span class="text-blue-400">HWND</span> gameWindow;</div>
+                                <div><span class="text-blue-400">ID3D11Device</span>* device;</div>
+                            </div>
+                            <br>
+                            <div><span class="text-blue-400">public</span>:</div>
+                            <div class="ml-4">
+                                <div><span class="text-yellow-400">ESPOverlay</span>(<span class="text-yellow-400">MemoryReader</span>* mem) : memory(mem) {</div>
+                                <div class="ml-4">
+                                    <div><span class="text-yellow-400">InitializeD3D</span>();</div>
+                                    <div><span class="text-yellow-400">CreateOverlayWindow</span>();</div>
+                                </div>
+                                <div>}</div>
+                                <br>
+                                <div><span class="text-blue-400">void</span> <span class="text-yellow-400">Render</span>() {</div>
+                                <div class="ml-4">
+                                    <div><span class="text-blue-400">int</span> playerCount = <span class="text-yellow-400">GetPlayerCount</span>();</div>
+                                    <div><span class="text-blue-400">for</span> (<span class="text-blue-400">int</span> i = 0; i < playerCount; i++) {</div>
+                                    <div class="ml-4">
+                                        <div><span class="text-blue-400">Vector3</span> worldPos = memory-><span class="text-yellow-400">GetPlayerPosition</span>(i);</div>
+                                        <div><span class="text-blue-400">Vector3</span> screenPos;</div>
+                                        <div><span class="text-blue-400">if</span> (<span class="text-yellow-400">WorldToScreen</span>(worldPos, screenPos)) {</div>
+                                        <div class="ml-4">
+                                            <div><span class="text-yellow-400">DrawESPBox</span>(screenPos);</div>
+                                            <div><span class="text-yellow-400">DrawHealthBar</span>(screenPos, health);</div>
+                                            <div><span class="text-yellow-400">DrawPlayerName</span>(screenPos, name);</div>
+                                        </div>
+                                        <div>}</div>
+                                    </div>
+                                    <div>}</div>
+                                </div>
+                                <div>}</div>
+                                <br>
+                                <div><span class="text-blue-400">void</span> <span class="text-yellow-400">DrawESPBox</span>(<span class="text-blue-400">Vector3</span> pos, <span class="text-blue-400">float</span> distance) {</div>
+                                <div class="ml-4">
+                                    <div><span class="text-blue-400">float</span> scale = <span class="text-orange-400">1000.0f</span> / distance;</div>
+                                    <div><span class="text-blue-400">float</span> width = scale * <span class="text-orange-400">2.0f</span>;</div>
+                                    <div><span class="text-blue-400">float</span> height = scale * <span class="text-orange-400">3.0f</span>;</div>
+                                    <div><span class="text-yellow-400">DrawRect</span>(pos.x - width/2, pos.y - height, width, height, <span class="text-purple-400">0xFF0000FF</span>);</div>
+                                </div>
+                                <div>}</div>
+                            </div>
+                        <div>};</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 bg-black">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="code-font text-blue-400 text-lg mb-4">ESP Research Platform</div>
+            <p class="text-gray-400 text-sm">
+                © 2025 ESP Research Platform. Educational content for research purposes only.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize text splitting animation
+        document.addEventListener('DOMContentLoaded', function() {
+            Splitting();
+            
+            anime({
+                targets: '[data-splitting] .char',
+                translateY: [-100, 0],
+                opacity: [0, 1],
+                easing: 'easeOutExpo',
+                duration: 1400,
+                delay: anime.stagger(30)
+            });
+            
+            initializeMemoryStructure();
+            initializeCoordinateTransformation();
+        });
+
+        // ESP type selection
+        function selectESPType(type) {
+            // Remove active class from all cards
+            document.querySelectorAll('.esp-type-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            // Add active class to selected card
+            event.currentTarget.classList.add('active');
+            
+            // Update details content
+            updateESPDetails(type);
+        }
+
+        // Update ESP details
+        function updateESPDetails(type) {
+            const detailsContent = {
+                wallhack: {
+                    title: 'Wallhack Technical Implementation',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">How Wallhacks Work</h4>
+                        <p class="mb-4">Wallhacks exploit the game's rendering pipeline by reading player positions from memory and rendering them regardless of occlusion. This is achieved through several methods:</p>
+                        
+                        <h5 class="font-semibold mb-2">1. Memory Reading</h5>
+                        <p class="mb-4">The ESP continuously scans game memory for player position data, typically found in entity lists or player arrays. These structures contain 3D coordinates (X, Y, Z) for each player.</p>
+                        
+                        <h5 class="font-semibold mb-2">2. Coordinate Transformation</h5>
+                        <p class="mb-4">World coordinates are converted to screen coordinates using the game's view matrix. This transformation accounts for camera position, rotation, and field of view.</p>
+                        
+                        <h5 class="font-semibold mb-2">3. Rendering Bypass</h5>
+                        <p class="mb-4">The ESP renders player outlines or boxes directly to the screen using overlay techniques, bypassing the game's normal occlusion culling that would hide players behind walls.</p>
+                        
+                        <h5 class="font-semibold mb-2">Detection Methods</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Memory signature scanning for ESP patterns</li>
+                            <li>Detection of overlay windows or injected DLLs</li>
+                            <li>Analysis of rendering pipeline anomalies</li>
+                            <li>Behavioral analysis of player actions</li>
+                        </ul>
+                    `
+                },
+                aimbot: {
+                    title: 'Aimbot Technical Analysis',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">Aimbot Mechanics</h4>
+                        <p class="mb-4">Aimbots utilize ESP data to automatically aim at enemy players with superhuman precision. The system involves complex calculations for optimal targeting.</p>
+                        
+                        <h5 class="font-semibold mb-2">1. Target Acquisition</h5>
+                        <p class="mb-4">The aimbot scans all visible players and selects the optimal target based on distance, visibility, and threat level. Advanced aimbots use prediction algorithms to account for player movement.</p>
+                        
+                        <h5 class="font-semibold mb-2">2. Aim Calculation</h5>
+                        <p class="mb-4">Mathematical calculations determine the exact mouse movement needed to aim at the target's hitbox. This includes compensation for bullet drop, travel time, and weapon recoil patterns.</p>
+                        
+                        <h5 class="font-semibold mb-2">3. Input Simulation</h5>
+                        <p class="mb-4">The aimbot simulates mouse input to move the crosshair to the calculated position. Advanced systems use human-like movement patterns to avoid detection.</p>
+                        
+                        <h5 class="font-semibold mb-2">Detection Indicators</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Impossible reaction times (&lt;100ms)</li>
+                            <li>Perfect tracking through obstacles</li>
+                            <li>Consistent headshot percentages</li>
+                            <li>Linear mouse movement patterns</li>
+                        </ul>
+                    `
+                },
+                radar: {
+                    title: 'Radar Hack Implementation',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">Radar Hack Technology</h4>
+                        <p class="mb-4">Radar hacks create a mini-map overlay showing enemy positions by extracting coordinate data from game memory and rendering it in a 2D representation.</p>
+                        
+                        <h5 class="font-semibold mb-2">1. Coordinate Extraction</h5>
+                        <p class="mb-4">The hack reads player coordinates from the game's entity system, often using pointer chains to navigate through complex data structures to the position data.</p>
+                        
+                        <h5 class="font-semibold mb-2">2. 2D Projection</h5>
+                        <p class="mb-4">3D world coordinates are projected onto a 2D plane to create a top-down view. The radar typically shows relative positions, distances, and sometimes movement directions.</p>
+                        
+                        <h5 class="font-semibold mb-2">3. Overlay Rendering</h5>
+                        <p class="mb-4">A transparent overlay window is created on top of the game, displaying the radar with player positions, often including additional information like health and weapon status.</p>
+                        
+                        <h5 class="font-semibold mb-2">Research Applications</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Studying player movement patterns</li>
+                            <li>Analyzing tactical decision-making</li>
+                            <li>Understanding map control strategies</li>
+                            <li>Developing anti-cheat detection methods</li>
+                        </ul>
+                    `
+                }
+            };
+            
+            const detail = detailsContent[type] || { 
+                title: 'ESP Concept Details', 
+                content: '<p>Select an ESP type to view detailed technical information and research findings.</p>' 
+            };
+            
+            document.getElementById('espDetails').innerHTML = `
+                <h3 class="text-2xl font-bold mb-6 text-blue-400">${detail.title}</h3>
+                <div class="text-gray-300">${detail.content}</div>
+            `;
+        }
+
+        // Initialize memory structure visualization
+        function initializeMemoryStructure() {
+            const sketch = function(p) {
+                let nodes = [];
+                let connections = [];
+                
+                p.setup = function() {
+                    const container = document.getElementById('memoryStructure');
+                    const canvas = p.createCanvas(container.offsetWidth, container.offsetHeight);
+                    canvas.parent('memoryStructure');
+                    
+                    // Create memory structure nodes
+                    nodes = [
+                        { x: p.width/2, y: 50, label: 'Game Process', type: 'root' },
+                        { x: p.width/4, y: 150, label: 'Player List', type: 'pointer' },
+                        { x: 3*p.width/4, y: 150, label: 'Entity Array', type: 'pointer' },
+                        { x: p.width/6, y: 250, label: 'Player 1', type: 'data' },
+                        { x: p.width/3, y: 250, label: 'Player 2', type: 'data' },
+                        { x: p.width/2, y: 250, label: 'Player 3', type: 'data' },
+                        { x: 2*p.width/3, y: 250, label: 'Item 1', type: 'data' },
+                        { x: 5*p.width/6, y: 250, label: 'Item 2', type: 'data' }
+                    ];
+                    
+                    // Create connections
+                    connections = [
+                        { from: 0, to: 1 },
+                        { from: 0, to: 2 },
+                        { from: 1, to: 3 },
+                        { from: 1, to: 4 },
+                        { from: 1, to: 5 },
+                        { from: 2, to: 6 },
+                        { from: 2, to: 7 }
+                    ];
+                };
+                
+                p.draw = function() {
+                    p.background(26, 26, 26);
+                    
+                    // Draw connections
+                    p.stroke(0, 212, 255, 150);
+                    p.strokeWeight(2);
+                    connections.forEach(conn => {
+                        const from = nodes[conn.from];
+                        const to = nodes[conn.to];
+                        p.line(from.x, from.y, to.x, to.y);
+                    });
+                    
+                    // Draw nodes
+                    p.noStroke();
+                    nodes.forEach((node, index) => {
+                        let color;
+                        switch(node.type) {
+                            case 'root': color = [255, 0, 0]; break;
+                            case 'pointer': color = [0, 212, 255]; break;
+                            case 'data': color = [16, 185, 129]; break;
+                            default: color = [148, 163, 184];
+                        }
+                        
+                        p.fill(color[0], color[1], color[2]);
+                        p.circle(node.x, node.y, 20);
+                        
+                        p.fill(255);
+                        p.textAlign(p.CENTER, p.CENTER);
+                        p.textSize(10);
+                        p.text(node.label, node.x, node.y + 30);
+                    });
+                };
+                
+                p.windowResized = function() {
+                    const container = document.getElementById('memoryStructure');
+                    p.resizeCanvas(container.offsetWidth, container.offsetHeight);
+                };
+            };
+            
+            new p5(sketch);
+        }
+
+        // Initialize coordinate transformation visualization
+        function initializeCoordinateTransformation() {
+            const sketch = function(p) {
+                let angle = 0;
+                let worldPos, screenPos;
+                
+                p.setup = function() {
+                    const container = document.getElementById('coordinateTransformation');
+                    const canvas = p.createCanvas(container.offsetWidth, container.offsetHeight);
+                    canvas.parent('coordinateTransformation');
+                    
+                    worldPos = p.createVector(100, -50, 200);
+                };
+                
+                p.draw = function() {
+                    p.background(26, 26, 26);
+                    
+                    // Draw 3D world coordinates
+                    p.push();
+                    p.translate(p.width/4, p.height/2);
+                    p.stroke(148, 163, 184);
+                    p.strokeWeight(1);
+                    
+                    // Grid
+                    for (let i = -200; i <= 200; i += 50) {
+                        p.line(i, -200, i, 200);
+                        p.line(-200, i, 200, i);
+                    }
+                    
+                    // World point
+                    p.fill(0, 212, 255);
+                    p.noStroke();
+                    p.circle(worldPos.x, -worldPos.z, 10);
+                    
+                    p.fill(255);
+                    p.textAlign(p.LEFT, p.CENTER);
+                    p.text(`World: (${worldPos.x}, ${worldPos.y}, ${worldPos.z})`, worldPos.x + 15, -worldPos.z);
+                    p.pop();
+                    
+                    // Draw 2D screen coordinates
+                    p.push();
+                    p.translate(3*p.width/4, p.height/2);
+                    
+                    // Screen bounds
+                    p.stroke(148, 163, 184);
+                    p.noFill();
+                    p.rect(-150, -100, 300, 200);
+                    
+                    // Transform world to screen (simplified)
+                    screenPos = p.createVector(
+                        p.map(worldPos.x, -200, 200, -150, 150),
+                        p.map(worldPos.z, -200, 200, -100, 100)
+                    );
+                    
+                    // Screen point
+                    p.fill(16, 185, 129);
+                    p.noStroke();
+                    p.circle(screenPos.x, screenPos.y, 8);
+                    
+                    p.fill(255);
+                    p.textAlign(p.LEFT, p.CENTER);
+                    p.text(`Screen: (${Math.round(screenPos.x)}, ${Math.round(screenPos.y)})`, screenPos.x + 15, screenPos.y);
+                    p.pop();
+                    
+                    // Draw transformation arrow
+                    p.stroke(0, 212, 255);
+                    p.strokeWeight(3);
+                    p.line(p.width/2 - 50, p.height/2, p.width/2 + 50, p.height/2);
+                    
+                    // Arrow head
+                    p.line(p.width/2 + 30, p.height/2 - 10, p.width/2 + 50, p.height/2);
+                    p.line(p.width/2 + 30, p.height/2 + 10, p.width/2 + 50, p.height/2);
+                    
+                    // Update world position
+                    angle += 0.02;
+                    worldPos.x = Math.cos(angle) * 150;
+                    worldPos.z = Math.sin(angle) * 150;
+                };
+                
+                p.windowResized = function() {
+                    const container = document.getElementById('coordinateTransformation');
+                    p.resizeCanvas(container.offsetWidth, container.offsetHeight);
+                };
+            };
+            
+            new p5(sketch);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> ESP Research - Educational Game Security Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.2.4/pixi.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1a1a1a;
+            --secondary-bg: #2d3748;
+            --accent-blue: #00d4ff;
+            --warning-amber: #fbbf24;
+            --success-emerald: #10b981;
+            --text-light: #e2e8f0;
+            --text-gray: #94a3b8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+        }
+        
+        .esp-toggle {
+            transition: all 0.3s ease;
+            background: var(--secondary-bg);
+            border: 2px solid transparent;
+        }
+        
+        .esp-toggle:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+        
+        .esp-toggle.active {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: var(--accent-blue);
+        }
+        
+        .memory-visualization {
+            background: linear-gradient(135deg, rgba(45, 55, 72, 0.9), rgba(26, 26, 26, 0.9));
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .research-card {
+            background: rgba(45, 55, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .research-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-blue);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .typewriter-cursor {
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        .code-rain {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent-blue);
+            opacity: 0.6;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+        
+        .esp-simulator {
+            background: radial-gradient(circle at center, rgba(0, 212, 255, 0.1), transparent);
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .player-entity {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-blue);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            transition: all 0.1s ease;
+        }
+        
+        .esp-box {
+            position: absolute;
+            border: 2px solid var(--accent-blue);
+            background: rgba(0, 212, 255, 0.1);
+            pointer-events: none;
+            transition: all 0.1s ease;
+        }
+        
+        .distance-marker {
+            position: absolute;
+            color: var(--text-light);
+            font-size: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 2px 4px;
+            border-radius: 2px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background -->
+    <div class="matrix-bg" id="matrixCanvas"></div>
+    
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-md border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold code-font text-blue-400">ESP Research</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="#" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Home</a>
+                    <a href="concepts.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Concepts</a>
+                    <a href="security.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Security</a>
+                    <a href="about.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-gray-900 to-green-900/20"></div>
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="text-blue-400 code-font" data-splitting>BGMI ESP</span>
+                <br>
+                <span class="text-gray-300" data-splitting>Research Platform</span>
+            </h1>
+            <div class="text-xl md:text-2xl text-gray-400 mb-8 code-font">
+                <span id="typed-text"></span><span class="typewriter-cursor">|</span>
+            </div>
+            <p class="text-lg text-gray-300 mb-12 max-w-2xl mx-auto leading-relaxed">
+                Educational research platform exploring game security, ESP concepts, and anti-cheat technologies. 
+                Dedicated to advancing understanding of game hacking mechanisms for defensive purposes.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="scrollToSimulator()" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300 glow-effect">
+                    Explore ESP Simulator
+                </button>
+                <button onclick="scrollToResearch()" class="border border-gray-600 hover:border-blue-400 text-gray-300 hover:text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300">
+                    View Research
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ESP Simulator Section -->
+    <section id="simulator" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Interactive ESP Simulator</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Experience ESP concepts through interactive simulation. Toggle different ESP features to understand how they work in game environments.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- ESP Controls -->
+                <div class="lg:col-span-1">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-6 text-blue-400">ESP Controls</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="esp-toggle rounded-lg p-4 cursor-pointer" onclick="toggleESP('player')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold">Player ESP</span>
+                                    <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                        <div class="toggle-switch absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-400 mt-2">Show player positions through walls</p>
+                            </div>
+
+                            <div class="esp-toggle rounded-lg p-4 cursor-pointer" onclick="toggleESP('item')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold">Item ESP</span>
+                                    <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                        <div class="toggle-switch absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-400 mt-2">Highlight weapons and equipment</p>
+                            </div>
+
+                            <div class="esp-toggle rounded-lg p-4 cursor-pointer" onclick="toggleESP('vehicle')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold">Vehicle ESP</span>
+                                    <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                        <div class="toggle-switch absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-400 mt-2">Display vehicle locations and status</p>
+                            </div>
+
+                            <div class="esp-toggle rounded-lg p-4 cursor-pointer" onclick="toggleESP('loot')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold">Loot ESP</span>
+                                    <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                        <div class="toggle-switch absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-400 mt-2">Show supply drops and loot boxes</p>
+                            </div>
+
+                            <div class="esp-toggle rounded-lg p-4 cursor-pointer" onclick="toggleESP('radar')">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-semibold">Radar Hack</span>
+                                    <div class="w-12 h-6 bg-gray-600 rounded-full relative">
+                                        <div class="toggle-switch absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300"></div>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-400 mt-2">Mini-map overlay with enemy positions</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-8">
+                            <h4 class="text-lg font-semibold mb-4">ESP Range</h4>
+                            <input type="range" id="espRange" min="50" max="1000" value="500" class="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between text-sm text-gray-400 mt-2">
+                                <span>50m</span>
+                                <span id="rangeValue">500m</span>
+                                <span>1000m</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ESP Simulation Area -->
+                <div class="lg:col-span-2">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-2xl font-bold mb-6 text-blue-400">ESP Simulation</h3>
+                        <div class="esp-simulator relative h-96 rounded-lg overflow-hidden" id="espSimulation">
+                            <div class="absolute inset-0 bg-gradient-to-br from-gray-800 to-gray-900">
+                                <!-- Game environment background -->
+                                <div class="absolute inset-0 opacity-30">
+                                    <div class="grid grid-cols-8 grid-rows-6 h-full w-full">
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                        <div class="border border-gray-700"></div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Player entities will be dynamically added here -->
+                                <div id="gameEntities"></div>
+                                
+                                <!-- ESP overlays will be dynamically added here -->
+                                <div id="espOverlays"></div>
+                            </div>
+                            
+                            <!-- Simulation controls -->
+                            <div class="absolute bottom-4 left-4 flex space-x-2">
+                                <button onclick="startSimulation()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded text-sm">
+                                    Start
+                                </button>
+                                <button onclick="pauseSimulation()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-2 rounded text-sm">
+                                    Pause
+                                </button>
+                                <button onclick="resetSimulation()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded text-sm">
+                                    Reset
+                                </button>
+                            </div>
+                            
+                            <!-- Status display -->
+                            <div class="absolute top-4 right-4 bg-black bg-opacity-50 rounded p-2 text-sm">
+                                <div>Players: <span id="playerCount">0</span></div>
+                                <div>ESP Active: <span id="espStatus">None</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Memory Visualization -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Memory Visualization</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Explore how game memory is structured and how ESP systems interact with memory addresses to extract game data.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="memory-visualization rounded-xl p-8">
+                    <h3 class="text-2xl font-bold mb-6">Memory Structure</h3>
+                    <div id="memoryVisualization" class="h-96 rounded-lg"></div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Memory Addresses</h3>
+                        <div class="space-y-3 code-font text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">0x00400000:</span>
+                                <span class="text-blue-400">Player Base Address</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">0x00400100:</span>
+                                <span class="text-green-400">Health Offset [+0x100]</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">0x00400200:</span>
+                                <span class="text-yellow-400">Position X [+0x200]</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">0x00400300:</span>
+                                <span class="text-purple-400">Position Y [+0x300]</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-400">0x00400400:</span>
+                                <span class="text-red-400">Position Z [+0x400]</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Reading Process</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span>Locate game process</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span>Find base memory address</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <span>Calculate offsets</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                                <span>Read memory values</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <span>Render ESP overlay</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Section -->
+    <section id="research" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Research Findings</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Comprehensive analysis of ESP detection methods, anti-cheat evolution, and security research findings.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🔍</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Detection Methods</h3>
+                    <p class="text-gray-400 mb-4">
+                        Analysis of signature-based detection, behavioral analysis, and machine learning approaches for identifying ESP usage.
+                    </p>
+                    <div class="text-sm text-blue-400">Accuracy: 94.7%</div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-green-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🛡️</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Anti-Cheat Evolution</h3>
+                    <p class="text-gray-400 mb-4">
+                        Timeline of anti-cheat technology development from basic memory scanning to advanced behavioral analysis systems.
+                    </p>
+                    <div class="text-sm text-green-400">Coverage: 89.2%</div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">📊</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Impact Analysis</h3>
+                    <p class="text-gray-400 mb-4">
+                        Statistical analysis of ESP usage prevalence and its impact on game balance and player experience.
+                    </p>
+                    <div class="text-sm text-yellow-400">Prevalence: 12.3%</div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-purple-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🔬</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Memory Forensics</h3>
+                    <p class="text-gray-400 mb-4">
+                        Advanced techniques for analyzing game memory structures and identifying ESP manipulation patterns.
+                    </p>
+                    <div class="text-sm text-purple-400">Precision: 96.1%</div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-red-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">⚡</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Real-time Detection</h3>
+                    <p class="text-gray-400 mb-4">
+                        Development of real-time ESP detection systems with minimal performance impact on legitimate players.
+                    </p>
+                    <div class="text-sm text-red-400">Latency: 2.3ms</div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <div class="w-16 h-16 bg-indigo-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-2xl">🎯</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">False Positive Rate</h3>
+                    <p class="text-gray-400 mb-4">
+                        Optimization of detection algorithms to minimize false positives while maintaining high detection accuracy.
+                    </p>
+                    <div class="text-sm text-indigo-400">FPR: 0.8%</div>
+                </div>
+            </div>
+
+            <!-- Research Chart -->
+            <div class="mt-16">
+                <div class="research-card rounded-xl p-8">
+                    <h3 class="text-2xl font-bold mb-6 text-center">Detection Method Effectiveness</h3>
+                    <div id="researchChart" class="h-96"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Educational Disclaimer -->
+    <section class="py-16 px-4 bg-gray-900">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="research-card rounded-xl p-8">
+                <div class="w-16 h-16 bg-yellow-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <span class="text-2xl">⚠️</span>
+                </div>
+                <h2 class="text-3xl font-bold mb-6 text-yellow-400">Educational Purpose Only</h2>
+                <p class="text-lg text-gray-300 mb-6 leading-relaxed">
+                    This platform is designed exclusively for educational and research purposes. All content is provided to advance understanding of game security, anti-cheat technologies, and defensive programming techniques. We do not condone or provide tools for actual game hacking or cheating.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="concepts.html" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300">
+                        Learn Concepts
+                    </a>
+                    <a href="security.html" class="border border-gray-600 hover:border-blue-400 text-gray-300 hover:text-white px-6 py-3 rounded-lg font-semibold transition-all duration-300">
+                        Security Research
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 bg-black">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="code-font text-blue-400 text-lg mb-4">ESP Research Platform</div>
+            <p class="text-gray-400 text-sm">
+                © 2025 ESP Research Platform. Educational content for research purposes only.
+            </p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>

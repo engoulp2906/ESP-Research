@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - BGMI ESP Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1a1a1a;
+            --secondary-bg: #2d3748;
+            --accent-blue: #00d4ff;
+            --warning-amber: #fbbf24;
+            --success-emerald: #10b981;
+            --text-light: #e2e8f0;
+            --text-gray: #94a3b8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .research-card {
+            background: rgba(45, 55, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .research-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-blue);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .mission-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(45, 55, 72, 0.8));
+            border: 2px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .disclaimer-card {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(45, 55, 72, 0.8));
+            border: 2px solid rgba(251, 191, 36, 0.3);
+        }
+        
+        .research-principle {
+            background: rgba(45, 55, 72, 0.6);
+            border-left: 4px solid var(--accent-blue);
+            transition: all 0.3s ease;
+        }
+        
+        .research-principle:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(10px);
+        }
+        
+        .citation-link {
+            color: var(--accent-blue);
+            text-decoration: underline;
+            transition: all 0.3s ease;
+        }
+        
+        .citation-link:hover {
+            color: var(--warning-amber);
+            text-decoration: none;
+        }
+        
+        .team-member {
+            background: rgba(45, 55, 72, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .team-member:hover {
+            border-color: var(--accent-blue);
+            transform: scale(1.02);
+        }
+        
+        .contact-form {
+            background: rgba(45, 55, 72, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .form-input {
+            background: rgba(26, 26, 26, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+            outline: none;
+        }
+        
+        .ethical-guideline {
+            background: rgba(45, 55, 72, 0.6);
+            border-left: 4px solid var(--success-emerald);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ethical-guideline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--success-emerald), transparent);
+        }
+        
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent-blue);
+            border-radius: 50%;
+            position: absolute;
+            left: -6px;
+            top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-md border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold code-font text-blue-400">ESP Research</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Home</a>
+                    <a href="concepts.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Concepts</a>
+                    <a href="security.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Security</a>
+                    <a href="#" class="nav-link text-blue-400 px-3 py-2 text-sm font-medium">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-gray-900 to-green-900/20"></div>
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="text-blue-400 code-font" data-splitting>About</span>
+                <br>
+                <span class="text-gray-300" data-splitting>Research Platform</span>
+            </h1>
+            <p class="text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Educational platform dedicated to advancing understanding of game security, anti-cheat technologies, and defensive programming through comprehensive research and analysis.
+            </p>
+        </div>
+    </section>
+
+    <!-- Mission Statement -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Our Mission</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Advancing game security research through education, analysis, and ethical exploration of anti-cheat technologies.
+                </p>
+            </div>
+
+            <div class="mission-card rounded-xl p-8 max-w-4xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-blue-400">Educational Purpose</h3>
+                        <div class="space-y-4 text-gray-300">
+                            <p>
+                                This platform is designed exclusively for educational and research purposes. We believe that understanding game hacking mechanisms is crucial for developing effective defensive strategies and advancing game security technology.
+                            </p>
+                            <p>
+                                Our content provides deep technical insights into ESP concepts, memory manipulation techniques, and anti-cheat methodologies without providing tools or instructions for actual cheating.
+                            </p>
+                            <p>
+                                All research findings, code examples, and technical analyses are presented in an academic context to foster learning and innovation in game security.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <div class="w-32 h-32 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <span class="text-5xl">🎓</span>
+                        </div>
+                        <h4 class="text-xl font-bold text-blue-400 mb-2">Research Focus</h4>
+                        <p class="text-gray-400">Academic exploration of game security concepts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Research Principles -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-green-400">Research Principles</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Core principles guiding our research methodology and educational approach.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Ethical Research</h3>
+                        <p class="text-gray-300">
+                            All research conducted within ethical boundaries, focusing on defensive applications and security improvements rather than offensive capabilities.
+                        </p>
+                    </div>
+                    
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Academic Rigor</h3>
+                        <p class="text-gray-300">
+                            Methodological approach following established research standards with proper documentation, peer review, and reproducible results.
+                        </p>
+                    </div>
+                    
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Knowledge Sharing</h3>
+                        <p class="text-gray-300">
+                            Open dissemination of research findings to benefit the broader game development and security communities.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Responsible Disclosure</h3>
+                        <p class="text-gray-300">
+                            Following responsible disclosure practices for any security vulnerabilities discovered during research activities.
+                        </p>
+                    </div>
+                    
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Continuous Learning</h3>
+                        <p class="text-gray-300">
+                            Ongoing research to stay current with evolving threats, technologies, and defensive strategies in game security.
+                        </p>
+                    </div>
+                    
+                    <div class="research-principle rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-3 text-blue-400">Community Impact</h3>
+                        <p class="text-gray-300">
+                            Research aimed at improving gaming experiences and maintaining fair competitive environments for all players.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ethical Guidelines -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-yellow-400">Ethical Guidelines</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Clear guidelines ensuring all research activities remain within ethical and legal boundaries.
+                </p>
+            </div>
+
+            <div class="disclaimer-card rounded-xl p-8 max-w-5xl mx-auto">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-6">
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">Educational Use Only</h3>
+                            <p class="text-gray-300 text-sm">
+                                All content is provided for educational purposes only. We do not condone or facilitate actual game hacking or cheating in any form.
+                            </p>
+                        </div>
+                        
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">No Harmful Tools</h3>
+                            <p class="text-gray-300 text-sm">
+                                We do not provide, distribute, or link to any actual cheating software, exploits, or tools that could be used to harm gaming experiences.
+                            </p>
+                        </div>
+                        
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">Defensive Focus</h3>
+                            <p class="text-gray-300 text-sm">
+                                Research is exclusively focused on defensive techniques, security improvements, and understanding threats to better prevent them.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-6">
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">Legal Compliance</h3>
+                            <p class="text-gray-300 text-sm">
+                                All research activities comply with applicable laws, terms of service, and industry standards for security research.
+                            </p>
+                        </div>
+                        
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">Responsible Disclosure</h3>
+                            <p class="text-gray-300 text-sm">
+                                Any security vulnerabilities discovered are reported through appropriate channels following responsible disclosure practices.
+                            </p>
+                        </div>
+                        
+                        <div class="ethical-guideline rounded-xl p-6">
+                            <h3 class="text-lg font-bold mb-3 text-emerald-400">Community Benefit</h3>
+                            <p class="text-gray-300 text-sm">
+                                Research outcomes are shared to benefit the gaming community, improve security, and maintain fair competitive environments.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Academic Citations -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Research Sources</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Academic sources and references supporting our research findings and methodologies.
+                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto space-y-6">
+                <div class="research-card rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-2 text-blue-400">Primary Research Sources</h3>
+                    <div class="space-y-3 text-sm text-gray-300">
+                        <div>
+                            <a href="https://www.gamescale.io/en/news/46" class="citation-link" target="_blank">
+                                GameScale - Deep Dive: Game Hacks #3. Anatomy of ESP
+                            </a>
+                            <p class="text-gray-400">Comprehensive analysis of ESP hack mechanisms and detection methods.</p>
+                        </div>
+                        <div>
+                            <a href="https://arxiv.org/html/2509.24274v1" class="citation-link" target="_blank">
+                                arXiv - Adversarial Reinforcement Learning Framework for ESP Cheater Simulation
+                            </a>
+                            <p class="text-gray-400">Academic research on ESP cheater modeling and detection using machine learning.</p>
+                        </div>
+                        <div>
+                            <a href="https://github.com/ryanjpwatts/esp-analysis" class="citation-link" target="_blank">
+                                GitHub - ESP (Extra-Sensory Perception) Analysis
+                            </a>
+                            <p class="text-gray-400">Technical analysis repository exploring ESP concepts and prevention methods.</p>
+                        </div>
+                        <div>
+                            <a href="https://dev.to/ghrake/learn-game-hacking-49ca" class="citation-link" target="_blank">
+                                Dev.to - Learn Game Hacking
+                            </a>
+                            <p class="text-gray-400">Educational overview of game hacking concepts and security implications.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-2 text-blue-400">Anti-Cheat Technology Research</h3>
+                    <div class="space-y-3 text-sm text-gray-300">
+                        <div>
+                            <a href="https://medium.com/@lemapp09/beginning-game-development-security-and-anti-cheat-d6992b00459e" class="citation-link" target="_blank">
+                                Medium - Beginning Game Development: Security and Anti-Cheat
+                            </a>
+                            <p class="text-gray-400">Implementation strategies for protecting multiplayer games from cheating.</p>
+                        </div>
+                        <div>
+                            <a href="https://www.tencentcloud.com/techpedia/115517" class="citation-link" target="_blank">
+                                Tencent Cloud - How to prevent memory modification in mini-game anti-cheating
+                            </a>
+                            <p class="text-gray-400">Technical approaches to memory protection and anti-cheat implementation.</p>
+                        </div>
+                        <div>
+                            <a href="https://madelinemiller.dev/blog/anticheat-an-analysis/" class="citation-link" target="_blank">
+                                Madeline Miller - Anti-Cheat, An Analysis
+                            </a>
+                            <p class="text-gray-400">Comprehensive analysis of anti-cheat techniques and their effectiveness.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="research-card rounded-xl p-6">
+                    <h3 class="text-lg font-bold mb-2 text-blue-400">Technical Implementation</h3>
+                    <div class="space-y-3 text-sm text-gray-300">
+                        <div>
+                            <a href="https://codepal.ai/chat/query/cWgqrhzr/drawing-esp-overlay-techniques" class="citation-link" target="_blank">
+                                CodePal - ESP Overlay Techniques
+                            </a>
+                            <p class="text-gray-400">Technical guide to ESP overlay implementation and memory manipulation.</p>
+                        </div>
+                        <div>
+                            <a href="https://www.unknowncheats.me/forum/anti-cheat-bypass/653499-reading-process-memory-detected-anti-cheat.html" class="citation-link" target="_blank">
+                                UnknownCheats - Reading Process Memory Detected By Anti-Cheat
+                            </a>
+                            <p class="text-gray-400">Community discussion on memory reading techniques and detection methods.</p>
+                        </div>
+                        <div>
+                            <a href="https://news.ycombinator.com/item?id=21977690" class="citation-link" target="_blank">
+                                Hacker News - How anti-cheats catch cheaters using memory heuristics
+                            </a>
+                            <p class="text-gray-400">Technical discussion on memory-based detection techniques in anti-cheat systems.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Information -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-green-400">Contact & Collaboration</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Interested in game security research? Connect with us for academic collaboration and knowledge sharing.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">Research Collaboration</h3>
+                        <div class="space-y-3 text-gray-300">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>Academic Partnerships:</strong> Collaboration with universities and research institutions on game security topics.
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>Industry Research:</strong> Working with game developers to improve anti-cheat technologies.
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-blue-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>Conference Presentations:</strong> Sharing research findings at security and gaming conferences.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-purple-400">Research Areas</h3>
+                        <div class="grid grid-cols-2 gap-4 text-sm">
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Anti-cheat systems</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Memory forensics</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Behavioral analysis</span>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Machine learning detection</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Game security architecture</span>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-purple-400">•</span>
+                                    <span>Threat modeling</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form rounded-xl p-8">
+                    <h3 class="text-xl font-bold mb-6 text-blue-400">Get In Touch</h3>
+                    <form class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Name</label>
+                            <input type="text" class="form-input w-full px-4 py-3 rounded-lg" placeholder="Your full name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                            <input type="email" class="form-input w-full px-4 py-3 rounded-lg" placeholder="your.email@institution.edu">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Institution/Organization</label>
+                            <input type="text" class="form-input w-full px-4 py-3 rounded-lg" placeholder="University, company, or research organization">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Research Interest</label>
+                            <textarea class="form-input w-full px-4 py-3 rounded-lg h-32" placeholder="Describe your research interests or collaboration ideas..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition-all duration-300">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 bg-black">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="code-font text-blue-400 text-lg mb-4">ESP Research Platform</div>
+            <p class="text-gray-400 text-sm">
+                © 2025 ESP Research Platform. Educational content for research purposes only.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize text splitting animation
+        document.addEventListener('DOMContentLoaded', function() {
+            Splitting();
+            
+            anime({
+                targets: '[data-splitting] .char',
+                translateY: [-100, 0],
+                opacity: [0, 1],
+                easing: 'easeOutExpo',
+                duration: 1400,
+                delay: anime.stagger(30)
+            });
+            
+            // Form submission handler
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    alert('Thank you for your interest! This is a demo form. In a real implementation, this would send your message to our research team.');
+                });
+            }
+        });
+
+        // Smooth scrolling for internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll animations
+        window.addEventListener('scroll', function() {
+            const elements = document.querySelectorAll('.research-principle, .ethical-guideline');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateX(0)';
+                }
+            });
+        });
+
+        // Initialize scroll animations
+        window.addEventListener('load', function() {
+            const elements = document.querySelectorAll('.research-principle, .ethical-guideline');
+            elements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateX(-20px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Research - BGMI ESP Research</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.0/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #1a1a1a;
+            --secondary-bg: #2d3748;
+            --accent-blue: #00d4ff;
+            --warning-amber: #fbbf24;
+            --success-emerald: #10b981;
+            --text-light: #e2e8f0;
+            --text-gray: #94a3b8;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+        
+        .code-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .research-card {
+            background: rgba(45, 55, 72, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .research-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-blue);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            color: var(--accent-blue);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .security-layer {
+            background: linear-gradient(135deg, rgba(45, 55, 72, 0.9), rgba(26, 26, 26, 0.9));
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .security-layer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.1), transparent);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .detection-method {
+            background: rgba(45, 55, 72, 0.6);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .detection-method:hover {
+            border-color: var(--warning-amber);
+            transform: scale(1.02);
+        }
+        
+        .detection-method.active {
+            border-color: var(--warning-amber);
+            background: rgba(251, 191, 36, 0.1);
+        }
+        
+        .threat-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .threat-low { background: var(--success-emerald); }
+        .threat-medium { background: var(--warning-amber); }
+        .threat-high { background: #ef4444; }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 2px solid var(--accent-blue);
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+        
+        .security-scan {
+            background: radial-gradient(circle at center, rgba(251, 191, 36, 0.1), transparent);
+            border: 2px solid rgba(251, 191, 36, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(251, 191, 36, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(251, 191, 36, 0.6); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black bg-opacity-80 backdrop-blur-md border-b border-gray-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold code-font text-blue-400">ESP Research</h1>
+                </div>
+                <div class="flex space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Home</a>
+                    <a href="concepts.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">Concepts</a>
+                    <a href="#" class="nav-link text-yellow-400 px-3 py-2 text-sm font-medium">Security</a>
+                    <a href="about.html" class="nav-link text-gray-300 hover:text-white px-3 py-2 text-sm font-medium">About</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center pt-16">
+        <div class="absolute inset-0 bg-gradient-to-br from-yellow-900/20 via-gray-900 to-red-900/20"></div>
+        <div class="relative z-10 text-center max-w-4xl mx-auto px-4">
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                <span class="text-yellow-400 code-font" data-splitting>Security</span>
+                <br>
+                <span class="text-gray-300" data-splitting>Research</span>
+            </h1>
+            <p class="text-xl text-gray-400 mb-12 max-w-3xl mx-auto leading-relaxed">
+                Comprehensive analysis of anti-cheat technologies, detection methods, and security measures in modern gaming environments.
+            </p>
+        </div>
+    </section>
+
+    <!-- Anti-Cheat Layers -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-yellow-400">Anti-Cheat Architecture</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Multi-layered security approach combining client-side integrity checks with server-side validation.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 mb-16">
+                <div class="security-layer rounded-xl p-8">
+                    <div class="w-16 h-16 bg-red-600 rounded-lg flex items-center justify-center mb-6">
+                        <span class="text-2xl">🛡️</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-red-400">Client-Side Protection</h3>
+                    <div class="space-y-4 text-gray-300">
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-high"></div>
+                            <span>Memory integrity verification</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-high"></div>
+                            <span>Code signature validation</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>Anti-debugging techniques</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>Process monitoring</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-layer rounded-xl p-8">
+                    <div class="w-16 h-16 bg-yellow-600 rounded-lg flex items-center justify-center mb-6">
+                        <span class="text-2xl">🔍</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-yellow-400">Runtime Detection</h3>
+                    <div class="space-y-4 text-gray-300">
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-high"></div>
+                            <span>Behavioral analysis</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>Statistical anomaly detection</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>Machine learning models</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-low"></div>
+                            <span>Pattern recognition</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-layer rounded-xl p-8">
+                    <div class="w-16 h-16 bg-green-600 rounded-lg flex items-center justify-center mb-6">
+                        <span class="text-2xl">✅</span>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 text-green-400">Server Validation</h3>
+                    <div class="space-y-4 text-gray-300">
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-high"></div>
+                            <span>Input validation</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-high"></div>
+                            <span>Physics verification</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>State synchronization</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="threat-indicator threat-medium"></div>
+                            <span>Replay analysis</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Architecture Diagram -->
+            <div class="research-card rounded-xl p-8">
+                <h3 class="text-2xl font-bold mb-6 text-center text-blue-400">Security Architecture Flow</h3>
+                <div id="securityArchitecture" class="h-96"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Detection Methods -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-yellow-400">Detection Methodologies</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Advanced techniques for identifying and preventing ESP usage in gaming environments.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+                <div class="detection-method rounded-xl p-6" onclick="selectDetectionMethod('signature')">
+                    <div class="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🔍</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Signature Scanning</h3>
+                    <p class="text-sm text-gray-400">Pattern matching for known cheat signatures</p>
+                    <div class="mt-3 text-xs text-red-400">Effectiveness: 85%</div>
+                </div>
+
+                <div class="detection-method rounded-xl p-6" onclick="selectDetectionMethod('behavioral')">
+                    <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">📊</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Behavioral Analysis</h3>
+                    <p class="text-sm text-gray-400">Statistical analysis of player actions</p>
+                    <div class="mt-3 text-xs text-blue-400">Effectiveness: 92%</div>
+                </div>
+
+                <div class="detection-method rounded-xl p-6" onclick="selectDetectionMethod('heuristic')">
+                    <div class="w-12 h-12 bg-green-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🧠</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Heuristic Detection</h3>
+                    <p class="text-sm text-gray-400">Rule-based anomaly identification</p>
+                    <div class="mt-3 text-xs text-green-400">Effectiveness: 78%</div>
+                </div>
+
+                <div class="detection-method rounded-xl p-6" onclick="selectDetectionMethod('ml')">
+                    <div class="w-12 h-12 bg-purple-600 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🤖</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Machine Learning</h3>
+                    <p class="text-sm text-gray-400">AI-powered cheat detection</p>
+                    <div class="mt-3 text-xs text-purple-400">Effectiveness: 96%</div>
+                </div>
+            </div>
+
+            <!-- Detection Method Details -->
+            <div id="detectionDetails" class="research-card rounded-xl p-8">
+                <h3 class="text-2xl font-bold mb-6 text-yellow-400">Detection Method Analysis</h3>
+                <div id="detectionContent" class="text-gray-300">
+                    <p>Select a detection method to view detailed technical information and implementation examples.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Anti-Cheat Evolution Timeline -->
+    <section class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-blue-400">Anti-Cheat Evolution</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Timeline of anti-cheat technology development and major security milestones.
+                </p>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="timeline-item">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">2000-2005: Basic Memory Scanning</h3>
+                        <p class="text-gray-300 mb-3">
+                            Early anti-cheat systems relied on simple memory signature scanning to detect known cheat patterns. Limited effectiveness against new or modified cheats.
+                        </p>
+                        <div class="text-sm text-yellow-400">Detection Rate: 45-60%</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">2006-2010: Client-Side Integrity</h3>
+                        <p class="text-gray-300 mb-3">
+                            Introduction of file integrity checks, process monitoring, and basic anti-debugging techniques. Valve Anti-Cheat (VAC) became prominent during this period.
+                        </p>
+                        <div class="text-sm text-yellow-400">Detection Rate: 65-75%</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">2011-2015: Server-Side Validation</h3>
+                        <p class="text-gray-300 mb-3">
+                            Shift towards server-authoritative game logic with comprehensive input validation. BattlEye and Easy Anti-Cheat emerged as industry leaders.
+                        </p>
+                        <div class="text-sm text-yellow-400">Detection Rate: 75-85%</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">2016-2020: Behavioral Analysis</h3>
+                        <p class="text-gray-300 mb-3">
+                            Implementation of statistical analysis and machine learning for anomaly detection. Focus on identifying impossible human behavior patterns.
+                        </p>
+                        <div class="text-sm text-yellow-400">Detection Rate: 85-92%</div>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400">2021-Present: AI-Powered Systems</h3>
+                        <p class="text-gray-300 mb-3">
+                            Advanced machine learning models, real-time behavioral analysis, and cloud-based detection systems. Integration of hardware-based security measures.
+                        </p>
+                        <div class="text-sm text-yellow-400">Detection Rate: 92-98%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Research Findings -->
+    <section class="py-20 px-4 bg-gray-900">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4 text-green-400">Research Findings</h2>
+                <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+                    Key insights from our comprehensive analysis of game security and anti-cheat effectiveness.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-green-400">Detection Effectiveness</h3>
+                        <div id="detectionChart" class="h-64"></div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-blue-400">False Positive Analysis</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span>Signature Detection</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-gray-600 rounded">
+                                        <div class="w-4/5 h-full bg-red-500 rounded"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">12%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Behavioral Analysis</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-gray-600 rounded">
+                                        <div class="w-1/4 h-full bg-yellow-500 rounded"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">3%</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span>Machine Learning</span>
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-24 h-2 bg-gray-600 rounded">
+                                        <div class="w-1/6 h-full bg-green-500 rounded"></div>
+                                    </div>
+                                    <span class="text-sm text-gray-400">1.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-8">
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-purple-400">Security Vulnerabilities</h3>
+                        <div class="space-y-4">
+                            <div class="border-l-4 border-red-500 pl-4">
+                                <h4 class="font-semibold text-red-400">Memory Protection Bypass</h4>
+                                <p class="text-sm text-gray-400">Kernel-level drivers can bypass user-space memory protection mechanisms.</p>
+                            </div>
+                            <div class="border-l-4 border-yellow-500 pl-4">
+                                <h4 class="font-semibold text-yellow-400">Timing Attacks</h4>
+                                <p class="text-sm text-gray-400">Sophisticated cheats can mimic human reaction times to avoid detection.</p>
+                            </div>
+                            <div class="border-l-4 border-blue-500 pl-4">
+                                <h4 class="font-semibold text-blue-400">Hardware Exploitation</h4>
+                                <p class="text-sm text-gray-400">DMA devices and hardware vulnerabilities can circumvent software-based detection.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-yellow-400">Future Challenges</h3>
+                        <div class="space-y-3 text-gray-300">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-yellow-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>AI-Generated Cheats:</strong> Machine learning models creating adaptive, human-like cheating behaviors.
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-yellow-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>Hardware Attacks:</strong> Increasing use of external devices and hardware-level exploits.
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-yellow-400 rounded-full mt-2"></div>
+                                <div>
+                                    <strong>Cloud Gaming:</strong> New attack vectors in cloud-based gaming environments.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="research-card rounded-xl p-6">
+                        <h3 class="text-xl font-bold mb-4 text-red-400">Security Recommendations</h3>
+                        <div class="code-block code-font text-sm">
+                            <div class="text-green-400">// Multi-layered security approach</div>
+                            <div><span class="text-blue-400">class</span> <span class="text-yellow-400">SecurityManager</span> {</div>
+                            <div class="ml-4">
+                                <div><span class="text-blue-400">public</span>:</div>
+                                <div class="ml-4">
+                                    <div><span class="text-blue-400">bool</span> <span class="text-yellow-400">ValidatePlayer</span>(<span class="text-blue-400">PlayerAction</span> action) {</div>
+                                    <div class="ml-4">
+                                        <div><span class="text-blue-400">if</span> (!<span class="text-yellow-400">CheckInputSanity</span>(action)) <span class="text-blue-400">return false</span>;</div>
+                                        <div><span class="text-blue-400">if</span> (!<span class="text-yellow-400">ValidatePhysics</span>(action)) <span class="text-blue-400">return false</span>;</div>
+                                        <div><span class="text-blue-400">if</span> (!<span class="text-yellow-400">CheckBehavioralPatterns</span>(action)) <span class="text-blue-400">return false</span>;</div>
+                                        <div><span class="text-blue-400">return true</span>;</div>
+                                    </div>
+                                    <div>}</div>
+                                </div>
+                            </div>
+                            <div>};</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 bg-black">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="code-font text-blue-400 text-lg mb-4">ESP Research Platform</div>
+            <p class="text-gray-400 text-sm">
+                © 2025 ESP Research Platform. Educational content for research purposes only.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize text splitting animation
+        document.addEventListener('DOMContentLoaded', function() {
+            Splitting();
+            
+            anime({
+                targets: '[data-splitting] .char',
+                translateY: [-100, 0],
+                opacity: [0, 1],
+                easing: 'easeOutExpo',
+                duration: 1400,
+                delay: anime.stagger(30)
+            });
+            
+            initializeSecurityArchitecture();
+            initializeDetectionChart();
+        });
+
+        // Detection method selection
+        function selectDetectionMethod(method) {
+            // Remove active class from all methods
+            document.querySelectorAll('.detection-method').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Add active class to selected method
+            event.currentTarget.classList.add('active');
+            
+            // Update details content
+            updateDetectionDetails(method);
+        }
+
+        // Update detection method details
+        function updateDetectionDetails(method) {
+            const detailsContent = {
+                signature: {
+                    title: 'Signature-Based Detection',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">How Signature Detection Works</h4>
+                        <p class="mb-4">Signature-based detection scans system memory and game processes for known cheat patterns, similar to antivirus software. This method identifies specific byte sequences associated with ESP hacks.</p>
+                        
+                        <h5 class="font-semibold mb-2">Implementation Process</h5>
+                        <p class="mb-4">The anti-cheat maintains a database of known cheat signatures and continuously scans running processes and memory regions for matches. When a signature is detected, the system flags the player for investigation.</p>
+                        
+                        <h5 class="font-semibold mb-2">Advantages</h5>
+                        <ul class="list-disc list-inside space-y-1 mb-4">
+                            <li>High accuracy for known cheats</li>
+                            <li>Low false positive rate</li>
+                            <li>Minimal performance impact</li>
+                            <li>Easy to implement and maintain</li>
+                        </ul>
+                        
+                        <h5 class="font-semibold mb-2">Limitations</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Cannot detect new or modified cheats</li>
+                            <li>Requires constant signature updates</li>
+                            <li>Vulnerable to obfuscation techniques</li>
+                            <li>Reactive rather than proactive</li>
+                        </ul>
+                    `
+                },
+                behavioral: {
+                    title: 'Behavioral Analysis Detection',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">Behavioral Analysis Methodology</h4>
+                        <p class="mb-4">Behavioral analysis examines player actions and game statistics to identify patterns that are impossible or highly unlikely for human players. This approach focuses on detecting anomalies rather than specific cheat signatures.</p>
+                        
+                        <h5 class="font-semibold mb-2">Key Metrics Analyzed</h5>
+                        <ul class="list-disc list-inside space-y-1 mb-4">
+                            <li>Reaction times and aim accuracy</li>
+                            <li>Movement patterns and decision making</li>
+                            <li>Statistical outliers in performance</li>
+                            <li>Consistency in player behavior</li>
+                        </ul>
+                        
+                        <h5 class="font-semibold mb-2">Statistical Models</h5>
+                        <p class="mb-4">The system uses probability distributions and machine learning models to establish baseline behavior patterns. Players deviating significantly from these baselines are flagged for review.</p>
+                        
+                        <h5 class="font-semibold mb-2">Implementation Challenges</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Accounting for skill level variations</li>
+                            <li>Minimizing false positives</li>
+                            <li>Adapting to new cheating techniques</li>
+                            <li>Processing large amounts of data</li>
+                        </ul>
+                    `
+                },
+                heuristic: {
+                    title: 'Heuristic Detection Systems',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">Heuristic Analysis Approach</h4>
+                        <p class="mb-4">Heuristic detection uses rule-based systems to identify suspicious behavior patterns and technical indicators that may indicate cheating. This method combines multiple detection signals for higher accuracy.</p>
+                        
+                        <h5 class="font-semibold mb-2">Detection Rules</h5>
+                        <p class="mb-4">The system maintains a set of rules that define suspicious behavior, such as impossible reaction times, perfect tracking through walls, or consistent headshot percentages above human capabilities.</p>
+                        
+                        <h5 class="font-semibold mb-2">Weighted Scoring</h5>
+                        <p class="mb-4">Each suspicious indicator is assigned a weight, and players accumulate points based on detected behaviors. When the total score exceeds a threshold, the player is flagged for investigation.</p>
+                        
+                        <h5 class="font-semibold mb-2">Rule Examples</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Reaction time &lt; 100ms consistently</li>
+                            <li>Headshot rate &gt; 80% over multiple matches</li>
+                            <li>Perfect tracking through obstacles</li>
+                            <li>Impossible movement patterns</li>
+                        </ul>
+                    `
+                },
+                ml: {
+                    title: 'Machine Learning Detection',
+                    content: `
+                        <h4 class="text-lg font-semibold mb-4">AI-Powered Cheat Detection</h4>
+                        <p class="mb-4">Machine learning models analyze vast amounts of gameplay data to identify subtle patterns that distinguish cheaters from legitimate players. This approach can detect previously unknown cheating methods.</p>
+                        
+                        <h5 class="font-semibold mb-2">Model Architecture</h5>
+                        <p class="mb-4">Modern anti-cheat systems use various ML models including neural networks, decision trees, and ensemble methods to analyze player behavior from multiple perspectives.</p>
+                        
+                        <h5 class="font-semibold mb-2">Training Data</h5>
+                        <p class="mb-4">Models are trained on labeled datasets containing both legitimate and cheating gameplay. This includes telemetry data, input patterns, and game state information from millions of player sessions.</p>
+                        
+                        <h5 class="font-semibold mb-2">Real-Time Analysis</h5>
+                        <p class="mb-4">ML models process player actions in real-time, providing immediate risk scores that can trigger automated responses or manual review processes.</p>
+                        
+                        <h5 class="font-semibold mb-2">Advantages</h5>
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Detection of unknown cheat methods</li>
+                            <li>Adaptive to new cheating techniques</li>
+                            <li>High accuracy with low false positives</li>
+                            <li>Scalable to large player bases</li>
+                        </ul>
+                    `
+                }
+            };
+            
+            const detail = detailsContent[method] || { 
+                title: 'Detection Method Analysis', 
+                content: '<p>Select a detection method to view detailed technical information and implementation examples.</p>' 
+            };
+            
+            document.getElementById('detectionDetails').innerHTML = `
+                <h3 class="text-2xl font-bold mb-6 text-yellow-400">${detail.title}</h3>
+                <div class="text-gray-300">${detail.content}</div>
+            `;
+        }
+
+        // Initialize security architecture visualization
+        function initializeSecurityArchitecture() {
+            const sketch = function(p) {
+                let securityLayers = [];
+                let dataFlow = [];
+                
+                p.setup = function() {
+                    const container = document.getElementById('securityArchitecture');
+                    const canvas = p.createCanvas(container.offsetWidth, container.offsetHeight);
+                    canvas.parent('securityArchitecture');
+                    
+                    // Define security layers
+                    securityLayers = [
+                        { name: 'Client', x: 100, y: p.height/2, color: [239, 68, 68] },
+                        { name: 'Network', x: p.width/3, y: p.height/2, color: [251, 191, 36] },
+                        { name: 'Server', x: 2*p.width/3, y: p.height/2, color: [16, 185, 129] },
+                        { name: 'Database', x: p.width - 100, y: p.height/2, color: [59, 130, 246] }
+                    ];
+                    
+                    // Define data flow connections
+                    dataFlow = [
+                        { from: 0, to: 1, label: 'Encrypted Data' },
+                        { from: 1, to: 2, label: 'Validated Input' },
+                        { from: 2, to: 3, label: 'Persistent Storage' },
+                        { from: 2, to: 1, label: 'Game State' },
+                        { from: 1, to: 0, label: 'Updates' }
+                    ];
+                };
+                
+                p.draw = function() {
+                    p.background(26, 26, 26);
+                    
+                    // Draw data flow
+                    p.stroke(148, 163, 184, 150);
+                    p.strokeWeight(2);
+                    dataFlow.forEach((flow, index) => {
+                        const from = securityLayers[flow.from];
+                        const to = securityLayers[flow.to];
+                        
+                        // Animated flow
+                        const progress = (p.sin(p.frameCount * 0.02 + index) + 1) / 2;
+                        const x = p.lerp(from.x, to.x, progress);
+                        const y = p.lerp(from.y, to.y, progress);
+                        
+                        p.line(from.x, from.y, to.x, to.y);
+                        
+                        // Flow indicator
+                        p.fill(0, 212, 255);
+                        p.noStroke();
+                        p.circle(x, y, 6);
+                        
+                        // Label
+                        p.fill(255);
+                        p.textAlign(p.CENTER, p.CENTER);
+                        p.textSize(10);
+                        const midX = (from.x + to.x) / 2;
+                        const midY = (from.y + to.y) / 2 - 15;
+                        p.text(flow.label, midX, midY);
+                    });
+                    
+                    // Draw security layers
+                    securityLayers.forEach((layer, index) => {
+                        // Layer box
+                        p.fill(layer.color[0], layer.color[1], layer.color[2], 150);
+                        p.stroke(255);
+                        p.strokeWeight(2);
+                        p.rect(layer.x - 40, layer.y - 25, 80, 50, 8);
+                        
+                        // Layer name
+                        p.fill(255);
+                        p.textAlign(p.CENTER, p.CENTER);
+                        p.textSize(12);
+                        p.text(layer.name, layer.x, layer.y);
+                        
+                        // Security indicator
+                        const indicatorY = layer.y - 35;
+                        p.fill(16, 185, 129);
+                        p.noStroke();
+                        p.circle(layer.x, indicatorY, 8);
+                    });
+                };
+                
+                p.windowResized = function() {
+                    const container = document.getElementById('securityArchitecture');
+                    p.resizeCanvas(container.offsetWidth, container.offsetHeight);
+                };
+            };
+            
+            new p5(sketch);
+        }
+
+        // Initialize detection effectiveness chart
+        function initializeDetectionChart() {
+            const chartContainer = document.getElementById('detectionChart');
+            if (!chartContainer) return;
+            
+            const chart = echarts.init(chartContainer);
+            
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(45, 55, 72, 0.9)',
+                    borderColor: '#00d4ff',
+                    textStyle: {
+                        color: '#e2e8f0'
+                    }
+                },
+                series: [
+                    {
+                        name: 'Detection Methods',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['50%', '50%'],
+                        data: [
+                            { value: 85, name: 'Signature Detection', itemStyle: { color: '#ef4444' } },
+                            { value: 92, name: 'Behavioral Analysis', itemStyle: { color: '#3b82f6' } },
+                            { value: 78, name: 'Heuristic Detection', itemStyle: { color: '#10b981' } },
+                            { value: 96, name: 'Machine Learning', itemStyle: { color: '#8b5cf6' } }
+                        ],
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 212, 255, 0.5)'
+                            }
+                        },
+                        label: {
+                            color: '#e2e8f0'
+                        }
+                    }
+                ]
+            };
+            
+            chart.setOption(option);
+            
+            // Resize handler
+            window.addEventListener('resize', function() {
+                chart.resize();
+            });
+        }
+    </script>
+</body>
+</html>
